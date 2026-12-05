@@ -17,6 +17,10 @@ Which source should be canonical, and how do its levels map to TOPIK I (levels 1
 - **Against NIIED's own size hints.** NIIED says level 1 is about 800 words and level 2 about 1,500 to 2,000. The 2017 cumulative counts are 735 and 1,835, which fit.
 - **Caveat.** NIKL calls its 2017 levels curriculum levels (국제 통용 한국어 표준 교육과정). They are not an NIIED TOPIK syllabus, and TOPIK questions can use words from outside a given level. Treat the mapping as "study level that prepares for TOPIK level n".
 
+## Decision (issue #4)
+
+**Adopted by the owner on 2026-12-05.** The mapping below is **unofficial**: NIIED publishes no TOPIK word list, so the app and docs must label levels as "unofficial, based on NIKL 2017 level n".
+
 ## Recommendation (issue #4)
 
 - **Canonical:** the NIKL 2017 six-level lists for words and grammar, because they are official, have exactly six levels, are the newest, are KOGL type 1 (free to redistribute), and agree with krdict's bands and NIIED's size hints.
