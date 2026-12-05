@@ -2,7 +2,7 @@
 
 Study lists for the TOPIK (Test of Proficiency in Korean), levels 1 to 6, with glosses drawn from the National Institute of Korean Language's openly licensed dictionary. The longer plan is to offer the same 14 languages as JLPT-study and HSK-study.
 
-**Status: source data collected, nothing assembled yet.** The repo holds leveled word and grammar lists from official NIKL sources, a multilingual gloss set from 한국어기초사전, frequency data and the exam facts. How to assemble them into study sets, glossary languages and the licence are open decisions (issues #4 to #6).
+**Status: source data collected, nothing assembled yet.** The repo holds leveled word and grammar lists from official NIKL sources, a multilingual gloss set from 한국어기초사전, frequency data and the exam facts. Levels follow NIKL 2017 level n = TOPIK level n, an **unofficial** mapping because TOPIK publishes no word list (#4). All gloss languages will be built in (#5), and the licence is split (#6). How to assemble the study sets is still open.
 
 ## What is here
 
@@ -26,4 +26,4 @@ Generated PDFs are never committed; they will be published as release assets.
 
 ## Licence
 
-Not decided yet (issue #6). Do not assume one repo-wide licence: the NIKL word lists are KOGL type 1 and the krdict files are CC BY-SA 2.0 KR (share-alike). Credits required by those terms are in [ATTRIBUTION.txt](ATTRIBUTION.txt). Until the owner chooses, nothing here is offered under a licence of our own.
+Split licence (owner decision, issue #6): our own writing and tools are CC BY-SA 4.0, the NIKL lists keep KOGL type 1, and krdict data and anything derived from it keep CC BY-SA 2.0 KR. See [LICENSE](LICENSE) and the credits in [ATTRIBUTION.txt](ATTRIBUTION.txt).
