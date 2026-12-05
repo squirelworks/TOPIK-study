@@ -1,3 +1,5 @@
+> **Update 2026-12-05:** the survey is done. Results are in [sources.md](sources.md), [topik-official.md](topik-official.md) and [level-mapping.md](level-mapping.md). This file is the original plan, kept for history.
+
 # TOPIK sources plan
 
 Unlike JLPT (Tanos) and HSK (official headword lists), TOPIK has no single official vocabulary list, so sourcing is the main work. Everything below is a **candidate to verify**, not a confirmed fact.
