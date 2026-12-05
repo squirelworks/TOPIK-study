@@ -1,0 +1,16 @@
+Licence and attribution
+
+Source lists: Jonathan Waller, https://www.tanos.co.uk/hsk/ . The author states, on "Use my data!" (http://www.tanos.co.uk/jlpt/sharing/, archived: https://web.archive.org/web/20260809155544/http://www.tanos.co.uk/jlpt/sharing/ ):
+
+Everything on this site (that I'm not selling), is licenced under Creative Commons "BY". Basically this means... use anything here however you like (commercial or non-commercial), but credit my site. (A link would be nice.)
+
+The page is in the JLPT section of the site. Its wording covers the site, not only the JLPT pages. There is no captured /hsk/sharing/ page, and the HSK pages themselves do not repeat this sentence. The author states only "BY", without a version number. The sharing page says "Updated: October 12, 2011". HSK pages in the captures used here say "© Jonathan Waller" and "Updated: November 21, 2010".
+
+The English glosses are reproduced as published by Tanos; the source of those glosses is not stated by the author.
+
+Our own additions (the entry numbers, this attribution, the inventory and provenance notes, and the validator) are licensed under Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/ .
+Credit Jonathan Waller for the source lists and this project for our additions. We changed the Tanos material by converting the published tables to CSV and adding an entry number `no`. The hanzi, pinyin and English are as published. docs/provenance.md records the captures.
+
+The code in tools/ has no licence of its own in this repository. It stays under the licence statement this repository already had (CC BY 4.0 for the repository as a whole); no separate code licence has been added.
+
+The full text of CC BY 4.0 is at https://creativecommons.org/licenses/by/4.0/legalcode
