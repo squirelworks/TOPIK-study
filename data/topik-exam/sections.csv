@@ -1,0 +1,12 @@
+exam,delivery,section,items,minutes,item_format,points,notes
+TOPIK I,PBT,listening,30,40,multiple choice (4 options),100,Total 200 for the exam; levels 1-2
+TOPIK I,PBT,reading,40,60,multiple choice (4 options),100,
+TOPIK I,IBT,listening,26,30,multiple choice,,IBT total 400; reading 40 min
+TOPIK I,IBT,reading,26,40,multiple choice,,
+TOPIK II,PBT,listening,50,60,multiple choice (4 options),100,Total 300; levels 3-6
+TOPIK II,PBT,writing,4,50,constructed response,100,"Q51-52 sentence completion 10 pts each; Q53 data description 200-300 characters 30 pts; Q54 essay 600-700 characters 50 pts"
+TOPIK II,PBT,reading,50,70,multiple choice (4 options),100,Listening and writing in period 1; reading in period 2
+TOPIK II,IBT,listening,30,35,multiple choice,,IBT total 600
+TOPIK II,IBT,writing,3,50,constructed response,,
+TOPIK II,IBT,reading,30,40,multiple choice,,
+TOPIK Speaking,IBT,speaking,6,30,spoken response,200,Levels 1-6; separate from TOPIK I and II

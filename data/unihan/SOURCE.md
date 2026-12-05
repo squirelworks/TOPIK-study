@@ -1,0 +1,11 @@
+# unihan
+
+- **Source:** Unicode Han Database (Unihan), Unicode Character Database 18.0.0. Field documentation: [UTS #38](https://www.unicode.org/reports/tr38/). Download: <https://www.unicode.org/Public/UCD/latest/ucd/Unihan.zip> (also versioned at <https://www.unicode.org/Public/18.0.0/ucd/Unihan.zip>).
+- **File:** `Unihan.zip`, 8,340,649 bytes, SHA-256 `4c93ea9c1f636451729a840978f1667a53886af37ba854fdcce109721c63d43e`, dated 2026-07-31 in the archive, retrieved 2026-12-05. The zip is not committed (`raw/unihan-18.0.0.zip`).
+- **Licence:** Unicode License V3. The full text is in `UNICODE-LICENSE.txt` (downloaded from <https://www.unicode.org/license.txt>). Use, copy, modification and redistribution are allowed if this notice is kept with the data or in associated documentation. Unicode® is a trademark of Unicode, Inc.
+- **Contents:**
+  - `korean-education-hanja.csv`: the 1,800 characters of 한문 교육용 기초 한자, from the Unihan property `kKoreanEducationHanja` (value `2007` for every row). Unicode documents this as the official educational list, current version year 2007 (the Ministry of Education's 2000-12-30 list, with the 2007-08-30 glyph revisions). This file does **not** split the 1,800 into the 900 middle-school and 900 high-school groups; that split is not in Unihan. Official PDFs that do show the split are linked, not copied — see `docs/hanja.md`.
+  - `characters.csv`: `kHangul` (Hangul readings with source tags), `kKorean` (Yale romanization; Unihan recommends `kHangul` instead), `kDefinition` (English, usually modern written Chinese), and name-use year (`kKoreanName`) for every character that appears in a krdict 원어 string or in the 1,800. Education-list characters leave `korean_name_year` blank because Unihan treats the 1,800 as automatically included in the name-use table and does not repeat the tag. Unicode notes that name-use additions from 2022 and 2024 are not yet in this property.
+- **`kHangul` source tags:** `0` = KS X 1001, `1` = KS X 1002, `E` = 한문 교육용 기초 한자, `N` = 인명용 한자, `X` = a former K-source later removed.
+- **Our changes:** selected fields, CSV conversion, NFC/NFKC `unified` column for compatibility ideographs. No readings or definitions were edited.
+- **Build:** `tools/build_hanja.py`.

@@ -1,0 +1,32 @@
+TOPIK-study: source credits
+
+No repository licence has been chosen yet (issue #6). These credits are required by the sources' own terms and apply to the files named.
+
+1. data/nikl-learner-2003/
+   본 저작물은 '국립국어원'에서 '2003년'에 작성하여 공공누리 제1유형으로 개방한 '한국어 학습용 어휘 목록'을 이용하였으며, 해당 저작물은 '국립국어원, https://www.korean.go.kr'에서 무료로 내려받으실 수 있습니다.
+   Source: National Institute of Korean Language (국립국어원), 한국어 학습용 어휘 목록, 2003, KOGL type 1. Changes: converted to CSV, headword/homograph split, krdict links added.
+
+2. data/nikl-standard-2017/
+   본 저작물은 '국립국어원'에서 '2017년'에 작성하여 공공누리 제1유형으로 개방한 '2017년 국제 통용 한국어 표준 교육과정 적용 연구(4단계) 어휘, 문법 등급 목록'을 이용하였으며, 해당 저작물은 '국립국어원, https://www.korean.go.kr'에서 무료로 내려받으실 수 있습니다.
+   Source: National Institute of Korean Language, KOGL type 1. Changes: converted to per-level CSV, headword split, krdict links added.
+
+3. data/nikl-frequency-2005/
+   본 저작물은 '국립국어원'에서 '2005년'에 작성하여 공공누리 제1유형으로 개방한 '현대 국어 사용 빈도 조사 2'를 이용하였으며, 해당 저작물은 '국립국어원, https://www.korean.go.kr'에서 무료로 내려받으실 수 있습니다.
+   Source: National Institute of Korean Language, KOGL type 1. Changes: converted to UTF-8 CSV.
+
+4. data/krdict/
+   한국어기초사전 (Korean Learners' Dictionary), 국립국어원 (National Institute of Korean Language), https://krdict.korean.go.kr , licensed under Creative Commons Attribution-ShareAlike 2.0 Korea (https://creativecommons.org/licenses/by-sa/2.0/kr/). Changes: converted from the JSON dump to CSV and filtered to entries linked from the NIKL lists. These files remain under CC BY-SA 2.0 KR.
+
+5. data/topik-exam/
+   Exam facts from NIIED (국립국제교육원) TOPIK publications (see data/topik-exam/SOURCE.md). Descriptors are paraphrased. No past-paper material is included.
+
+6. data/krdict/hanja-by-word.csv and hanja-by-topik-level.csv
+   Derived from 한국어기초사전 (see item 4) and, for the unofficial level list, from the NIKL 2017 grades (see item 2). These files remain under CC BY-SA 2.0 KR. The unofficial level list is not a TOPIK or NIKL syllabus.
+   kHangul and kKorean columns on the unofficial level list are from Unicode Unihan (see item 7).
+
+7. data/unihan/
+   This data is derived from the Unicode Character Database (Unihan), version 18.0.0,
+   https://www.unicode.org/Public/UCD/latest/ucd/Unihan.zip
+   © 1991-2026 Unicode, Inc. Unicode and the Unicode Logo are registered trademarks of Unicode, Inc. in the U.S. and other countries.
+   Licensed under the Unicode License V3; the full notice is in data/unihan/UNICODE-LICENSE.txt
+   and at https://www.unicode.org/license.txt
