@@ -14,4 +14,4 @@ Generated PDFs are never committed; they're published as release assets.
 
 ## Licence
 
-Our additions (translations, errata, numbering, layout) are CC BY 4.0. Each source keeps its own licence, recorded in `ATTRIBUTION.txt` once data lands.
+Not decided yet. The licence depends on the sources we find, so it will be chosen once their terms are known. Until then nothing here is offered under a licence. Every source's terms are recorded in `docs/sources-plan.md` and, once data lands, in `ATTRIBUTION.txt`.
