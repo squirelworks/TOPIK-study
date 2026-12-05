@@ -19,3 +19,14 @@ No repository licence has been chosen yet (issue #6). These credits are required
 
 5. data/topik-exam/
    Exam facts from NIIED (국립국제교육원) TOPIK publications (see data/topik-exam/SOURCE.md). Descriptors are paraphrased. No past-paper material is included.
+
+6. data/krdict/hanja-by-word.csv and hanja-by-topik-level.csv
+   Derived from 한국어기초사전 (see item 4) and, for the unofficial level list, from the NIKL 2017 grades (see item 2). These files remain under CC BY-SA 2.0 KR. The unofficial level list is not a TOPIK or NIKL syllabus.
+   kHangul and kKorean columns on the unofficial level list are from Unicode Unihan (see item 7).
+
+7. data/unihan/
+   This data is derived from the Unicode Character Database (Unihan), version 18.0.0,
+   https://www.unicode.org/Public/UCD/latest/ucd/Unihan.zip
+   © 1991-2026 Unicode, Inc. Unicode and the Unicode Logo are registered trademarks of Unicode, Inc. in the U.S. and other countries.
+   Licensed under the Unicode License V3; the full notice is in data/unihan/UNICODE-LICENSE.txt
+   and at https://www.unicode.org/license.txt

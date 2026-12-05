@@ -27,6 +27,8 @@ SOURCES = {
         p="reportData", c="2c6f86ef-d5fe-489d-a545-9f6115c3d594_0.zip", o="freq.zip"),
     # 한국어기초사전 full JSON dump (button on the site's "사전 전체 내려받기" popup), CC BY-SA 2.0 KR.
     "krdict-json.zip": "https://krdict.korean.go.kr/dicBatchDownload?seq=223",
+    # Unicode Unihan database, Unicode License V3. Latest UCD (18.0.0 as of 2026-07-31).
+    "unihan-18.0.0.zip": "https://www.unicode.org/Public/UCD/latest/ucd/Unihan.zip",
 }
 
 

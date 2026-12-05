@@ -9,3 +9,7 @@
   - `glosses/<language>.csv`: translation (`gloss`) and translated definition for each sense, in 11 languages: English, Japanese, Chinese (simplified), Vietnamese, Mongolian, Arabic, Russian, French, Spanish, Thai, Indonesian. Only entries linked from the NIKL lists are included (12,127 entries); `tools/build_krdict.py glosses --all` extracts all of them.
 - **Our changes:** JSON to CSV, selection, flattening. No text was edited.
 - **Build:** `tools/build_krdict.py`.
+
+- **Hanja files** (same dump, same CC BY-SA 2.0 KR licence; built by `tools/build_hanja.py`):
+  - `hanja-by-word.csv`: the 원어 field and extracted CJK ideographs for every headword (33,113 of 52,551 have hanja; native and loan words are blank). Join to the NIKL lists by `krdict_id`.
+  - `hanja-by-topik-level.csv`: **unofficial, derived, not part of TOPIK.** Each distinct hanja at the first NIKL 2017 level whose words use it (1,968 characters). See `docs/hanja.md` for counting rules. Readings in this file are copied from Unihan (Unicode License V3) for convenience; the character list itself is a krdict derivative.

@@ -12,8 +12,9 @@ Study lists for the TOPIK (Test of Proficiency in Korean), levels 1 to 6, with g
 | Grammar and expression items | 45 / 45 / 67 / 67 / 56 / 56 = 336 |
 | Learner list A/B/C (NIKL 2003) | 5,965 words |
 | krdict glosses | 11 languages for 12,127 linked entries |
+| Hanja (not tested by TOPIK) | 원어 on 6,547 of 10,635 level-list words; unofficial 1,968-character first-level list; MoE 1,800 from Unihan |
 
-Details: [docs/coverage.md](docs/coverage.md), [docs/level-mapping.md](docs/level-mapping.md), [docs/topik-official.md](docs/topik-official.md) (what the exam covers and what may be reused), [docs/sources.md](docs/sources.md) (every source and its licence).
+Hanja: [docs/hanja.md](docs/hanja.md). Details: [docs/coverage.md](docs/coverage.md), [docs/level-mapping.md](docs/level-mapping.md), [docs/topik-official.md](docs/topik-official.md) (what the exam covers and what may be reused), [docs/sources.md](docs/sources.md) (every source and its licence).
 
 ## Layout
 

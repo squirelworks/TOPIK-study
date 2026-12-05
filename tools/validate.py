@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate data/ (run in CI). Exits non-zero on the first set of problems."""
+import re
 import sys
 
 from common import DATA, read_csv
@@ -51,6 +52,42 @@ def main():
     need(len(read_csv(DATA / "nikl-frequency-2005" / "general-vocabulary.csv")) == 82501, "frequency table rows")
     levels = read_csv(DATA / "topik-exam" / "levels.csv")
     need([r["level"] for r in levels] == list("123456"), "topik-exam/levels.csv levels")
+
+
+    # Hanja (docs/hanja.md). Files may be rebuilt with tools/build_hanja.py.
+    HANJA_RE = re.compile(r"[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]")
+    by_word = {r["krdict_id"]: r for r in read_csv(DATA / "krdict" / "hanja-by-word.csv")}
+    need(len(by_word) == len(head), f"hanja-by-word.csv: {len(by_word)} rows, expected {len(head)} (one per headword)")
+    mismatch = 0
+    for i, r in head.items():
+        hw = by_word.get(i)
+        if not hw:
+            mismatch += 1
+            continue
+        has = bool(HANJA_RE.search(r.get("origin") or ""))
+        if has != bool(hw.get("hanja")):
+            mismatch += 1
+    need(mismatch == 0, f"hanja-by-word.csv: {mismatch} rows disagree with headwords.csv 원어")
+
+    by_level = read_csv(DATA / "krdict" / "hanja-by-topik-level.csv")
+    need(len(by_level) >= 1500, f"hanja-by-topik-level.csv too small: {len(by_level)}")
+    need(len({r["hanja"] for r in by_level}) == len(by_level), "hanja-by-topik-level.csv: duplicate characters")
+    for r in by_level:
+        need(r["first_level"] in list("123456"), f"first_level {r['first_level']} on {r['hanja']}")
+        need(r["in_moe_1800"] in ("yes", "no"), f"in_moe_1800 {r['in_moe_1800']} on {r['hanja']}")
+        parts = [int(r[f"words_L{n}"]) for n in range(1, 7)]
+        need(int(r["word_count"]) == sum(parts), f"{r['hanja']}: word_count != sum of per-level counts")
+
+    edu = read_csv(DATA / "unihan" / "korean-education-hanja.csv")
+    need(len(edu) == 1800, f"korean-education-hanja.csv: {len(edu)} rows, expected 1800")
+    need(len({r["hanja"] for r in edu}) == 1800, "korean-education-hanja.csv: duplicate characters")
+    chars = {r["hanja"] for r in read_csv(DATA / "unihan" / "characters.csv")}
+    need(len(chars) >= 1800, "unihan/characters.csv too small")
+    missing = [r["hanja"] for r in by_level if r["hanja"] not in chars]
+    need(not missing, f"unihan/characters.csv missing {len(missing)} by-level characters")
+    missing = [r["hanja"] for r in edu if r["hanja"] not in chars]
+    need(not missing, f"unihan/characters.csv missing {len(missing)} educational-list characters")
+    need((DATA / "unihan" / "UNICODE-LICENSE.txt").is_file(), "data/unihan/UNICODE-LICENSE.txt is missing")
 
     if errors:
         print("\n".join(errors[:50]))
