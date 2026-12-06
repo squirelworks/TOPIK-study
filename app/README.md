@@ -58,7 +58,7 @@ The APK is `app/native/android/build/outputs/apk/release/`. That directory is gi
 
 The signing certificate SHA-256 is `cdec9f5cd92ed1608c0c9457699a25ad2101bd1e52accd11197beaf672ddb369`, the same certificate as the HSK-study test APK. The package is `com.squirelworks.topik`, `versionName` is `1.0.0`, and `minSdk` is 24.
 
-GitHub Actions workflow [`.github/workflows/app-apk.yml`](../.github/workflows/app-apk.yml) builds the same APK when someone starts it by hand (`workflow_dispatch` only: Actions → TOPIK study test APK → Run workflow). It does not run on push, pull request, or a schedule. It runs the unit tests, then `assembleRelease`, names the file `topik-study-test-<short sha>.apk`, prints the SHA-256 in the job summary, and uploads that APK as an artifact kept for 7 days. It does not create a release and it uses no secrets. A `workflow_dispatch` workflow can be started only after this file is on the default branch.
+GitHub Actions workflow [`.github/workflows/app-apk.yml`](../.github/workflows/app-apk.yml) builds the same APK. It runs the unit tests, then `assembleRelease`, names the file `topik-study-test-<short sha>.apk`, prints the SHA-256 in the job summary, and uploads that APK as an artifact kept for 7 days. It does not create a release and it uses no secrets. Hand start is `workflow_dispatch` (Actions → TOPIK study test APK → Run workflow). GitHub will not dispatch a workflow that is not yet on the default branch, so a pull request that touches `app/` or this workflow also runs the job. It does not run on push or a schedule.
 
 Pull requests that touch `app/` or the app workflows run `:shared:jvmTest` from [`.github/workflows/app.yml`](../.github/workflows/app.yml). Data-only pull requests stay on the validator in `ci.yml`.
 
