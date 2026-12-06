@@ -6,10 +6,15 @@ licence. Required credits are in ATTRIBUTION.txt, and each data/ folder has a
 SOURCE.md naming its source and licence.
 
 1. Project-written material: CC BY-SA 4.0
-   Everything this project writes itself (docs/, tools/, README files, and any
-   explainers, notes or translations we add later) is licensed under the
-   Creative Commons Attribution-ShareAlike 4.0 International licence, whose
-   full text follows below.
+   Everything this project writes itself (docs/, tools/, the Kotlin and other
+   source under app/, README files, and any explainers, notes or translations
+   we add later) is licensed under the Creative Commons
+   Attribution-ShareAlike 4.0 International licence, whose full text follows
+   below. The desktop Hangul font under
+   app/native/shared/src/jvmMain/resources/fonts/ is Noto Sans KR and stays
+   under the SIL Open Font License (see app/THIRD-PARTY.md and the OFL.txt
+   beside the font). It is not offered under CC BY-SA. Study data copied into
+   an app build keeps the licence of the data/ folder it came from.
 
 2. NIKL level lists: KOGL Type 1
    data/nikl-standard-2017/ and other National Institute of Korean Language
