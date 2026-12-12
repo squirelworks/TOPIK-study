@@ -1,6 +1,7 @@
 package com.squirelworks.topik.settings
 
 import com.squirelworks.topik.data.Mark
+import com.squirelworks.topik.data.StudyTier
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -11,6 +12,7 @@ data class StudySettings(
     val cumulative: Boolean = false,
     val easiestFirst: Boolean = false,
     val showHanja: Boolean = true,
+    val tier: StudyTier = StudyTier.Consumer,
     val knownKeys: Set<String> = emptySet(),
     val learningKeys: Set<String> = emptySet(),
 ) {
@@ -69,6 +71,7 @@ private data class SettingsDto(
     val cumulative: Boolean = false,
     val easiestFirst: Boolean = false,
     val showHanja: Boolean = true,
+    val tier: String = "consumer",
     val knownKeys: List<String> = emptyList(),
     val learningKeys: List<String> = emptyList(),
 )
@@ -80,6 +83,7 @@ private fun StudySettings.toDto() = SettingsDto(
     cumulative = cumulative,
     easiestFirst = easiestFirst,
     showHanja = showHanja,
+    tier = if (tier == StudyTier.Expert) "expert" else "consumer",
     knownKeys = knownKeys.sorted(),
     learningKeys = learningKeys.sorted(),
 )
@@ -91,6 +95,7 @@ private fun SettingsDto.toSettings() = StudySettings(
     cumulative = cumulative,
     easiestFirst = easiestFirst,
     showHanja = showHanja,
+    tier = if (tier == "expert") StudyTier.Expert else StudyTier.Consumer,
     knownKeys = knownKeys.toSet(),
     learningKeys = learningKeys.toSet(),
 )

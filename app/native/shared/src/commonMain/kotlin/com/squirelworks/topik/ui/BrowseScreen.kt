@@ -32,15 +32,17 @@ import com.squirelworks.topik.data.ListFilter
 import com.squirelworks.topik.data.Mark
 import com.squirelworks.topik.data.Section
 import com.squirelworks.topik.data.StudyRow
+import com.squirelworks.topik.data.StudyTier
 import com.squirelworks.topik.data.displayNumber
 import com.squirelworks.topik.data.numberDescription
 import com.squirelworks.topik.data.sectionTitle
 import com.squirelworks.topik.data.unofficialLabel
+import com.squirelworks.topik.data.visibleHanja
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BrowseScreen(model: StudyAppModel, level: Int, section: Section) {
-    LaunchedEffect(level, section, model.settings.languageCode, model.settings.cumulative, model.settings.easiestFirst) {
+    LaunchedEffect(level, section, model.settings.languageCode, model.settings.cumulative, model.settings.easiestFirst, model.settings.tier) {
         model.ensurePage(level, section)
     }
     val ready = model.pageLevel == level && model.pageSection == section && !model.loading
@@ -51,13 +53,16 @@ fun BrowseScreen(model: StudyAppModel, level: Int, section: Section) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { StudyText("L$level · ${sectionTitle(section)}", style = MaterialTheme.typography.titleLarge) },
+                title = {
+                    val heading = if (section == Section.Legacy) "Legacy · 2003" else "L$level · ${sectionTitle(section)}"
+                    StudyText(heading, style = MaterialTheme.typography.titleLarge)
+                },
                 navigationIcon = { StudyTextButton("Back") { model.back() } },
             )
         },
     ) { padding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
+            modifier = Modifier.fillMaxSize().padding(padding).swipePrevNext { model.onSwipe(it) },
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -76,6 +81,7 @@ fun BrowseScreen(model: StudyAppModel, level: Int, section: Section) {
                     level = level,
                     flashcardsEnabled = ready && displayed.isNotEmpty(),
                     onFlashcards = model::openCards,
+                    tier = model.settings.tier,
                 )
             }
             when {
@@ -86,13 +92,21 @@ fun BrowseScreen(model: StudyAppModel, level: Int, section: Section) {
                     StudyText(model.error.orEmpty())
                 }
                 displayed.isEmpty() -> item(key = "empty") {
-                    StudyText("No entries match these filters.")
+                    val message = when {
+                        model.query.isNotBlank() -> "No entries match this search."
+                        model.listFilter == ListFilter.Known -> "No entries are marked known."
+                        model.listFilter == ListFilter.Learning -> "No entries are marked learning."
+                        model.listFilter == ListFilter.New && total > 0 -> "Every entry in this list is marked."
+                        total == 0 -> "Nothing is in this list."
+                        else -> "No entries match these filters."
+                    }
+                    StudyText(message)
                 }
                 else -> itemsIndexed(displayed, key = { _, entry -> entry.key }) { index, entry ->
                     EntryRow(
                         entry = entry,
                         glossLocale = model.language.code,
-                        showHanja = model.settings.showHanja,
+                        hanja = entry.visibleHanja(model.settings.showHanja, model.settings.tier),
                         mark = model.settings.markOf(entry.key),
                         onClick = { model.open(Route.Entry(entry.key, index + 1, displayed.size)) },
                     )
@@ -118,10 +132,16 @@ private fun BrowseControls(
     level: Int,
     flashcardsEnabled: Boolean,
     onFlashcards: () -> Unit,
+    tier: StudyTier,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
         val banner = when (section) {
-            Section.Hanja -> "Not tested by TOPIK. ${unofficialLabel(level)}. Readings are from Unihan."
+            Section.Hanja -> if (tier == StudyTier.Expert) {
+                "Not tested by TOPIK. Unofficial list, including characters outside the Ministry 1,800. Readings and definitions are from Unihan. Not a syllabus."
+            } else {
+                "Not tested by TOPIK. Ministry 1,800 characters only. ${unofficialLabel(level)}. Not a syllabus. Readings are from Unihan."
+            }
+            Section.Legacy -> "Words from the 2003 NIKL learner list that are not in the 2017 curriculum. Not a TOPIK level."
             else -> if (cumulative) {
                 "This level and below. ${unofficialLabel(level)}."
             } else {
@@ -151,8 +171,10 @@ private fun BrowseControls(
                 )
             }
         }
-        SwitchRow("This level and below", cumulative, onCumulative)
-        SwitchRow("Easiest first", easiestFirst, onEasiest, enabled = cumulative)
+        if (section != Section.Legacy) {
+            SwitchRow("This level and below", cumulative, onCumulative)
+            SwitchRow("Easiest first", easiestFirst, onEasiest, enabled = cumulative)
+        }
         StudyText(summary, color = MaterialTheme.colorScheme.onSurfaceVariant)
         StudyButton(
             "Flashcards",
@@ -183,7 +205,7 @@ private fun SwitchRow(label: String, checked: Boolean, onChecked: (Boolean) -> U
 private fun EntryRow(
     entry: StudyRow,
     glossLocale: String,
-    showHanja: Boolean,
+    hanja: String,
     mark: Mark?,
     onClick: () -> Unit,
 ) {
@@ -192,6 +214,7 @@ private fun EntryRow(
         Section.Vocabulary -> gloss.ifBlank { entry.hint }
         Section.Grammar -> gloss.ifBlank { entry.hint }
         Section.Hanja -> entry.pronunciation
+        Section.Legacy -> listOf(entry.hint, gloss).filter { it.isNotBlank() }.joinToString(" · ")
     }
     val markLabel = when (mark) {
         Mark.Known -> "Known"
@@ -219,8 +242,8 @@ private fun EntryRow(
                 Section.Hanja -> HanjaText(entry.title, style = MaterialTheme.typography.headlineSmall)
                 else -> HangulText(entry.title, style = MaterialTheme.typography.headlineSmall)
             }
-            if (showHanja && entry.section == Section.Vocabulary && entry.hanja.isNotBlank()) {
-                HanjaText(entry.hanja, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (hanja.isNotBlank() && (entry.section == Section.Vocabulary || entry.section == Section.Legacy)) {
+                HanjaText(hanja, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (entry.pos.isNotBlank() && entry.section != Section.Hanja) {
                 HangulText(entry.pos, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

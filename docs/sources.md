@@ -1,6 +1,6 @@
 # Sources
 
-Every source examined, with its licence as checked on the source's own page on 2026-12-05. **Stored** means copied into `data/` (converted); **linked** means described here only. Per-directory records with checksums are in `data/*/SOURCE.md`; credits in `ATTRIBUTION.txt`.
+Every source examined, with its licence as checked on the source's own page on 2026-12-05. **Stored** means copied into `data/` (converted); **linked** means described here only. The linked-only rows are also listed in `data/references.json`, which the app reads. Per-directory records with checksums are in `data/*/SOURCE.md`; credits in `ATTRIBUTION.txt`.
 
 | Source | URL | Licence (verified where) | What we took | Status | Reason |
 | --- | --- | --- | --- | --- | --- |

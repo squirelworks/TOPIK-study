@@ -11,6 +11,7 @@ import com.squirelworks.topik.data.Section
 import com.squirelworks.topik.data.StudyRepository
 import com.squirelworks.topik.data.StudyRow
 import com.squirelworks.topik.data.StudySource
+import com.squirelworks.topik.data.StudyTier
 import com.squirelworks.topik.data.examBand
 import com.squirelworks.topik.data.filterRows
 import com.squirelworks.topik.data.sectionTitle
@@ -29,6 +30,7 @@ sealed interface Route {
     data object Settings : Route
     data object About : Route
     data object Privacy : Route
+    data object References : Route
 }
 
 class StudyAppModel(
@@ -73,7 +75,9 @@ class StudyAppModel(
         return "${examBand(level)} · $words words"
     }
 
-    fun sectionCount(level: Int, section: Section): Int = repository.count(section, level)
+    fun sectionCount(level: Int, section: Section): Int = repository.count(section, level, settings.tier)
+
+    fun legacyCount(): Int = repository.count(Section.Legacy, 0, settings.tier)
 
     fun sections(): List<Section> = listOf(Section.Vocabulary, Section.Grammar, Section.Hanja)
 
@@ -89,6 +93,49 @@ class StudyAppModel(
     fun back() {
         if (stack.isEmpty()) return
         route = stack.removeLast()
+    }
+
+    /**
+     * Swipe left is -1 (previous, or back when there is nothing previous).
+     * Swipe right is +1 (next). The system back gesture uses [back], same as the Back button.
+     */
+    fun onSwipe(delta: Int) {
+        when (route) {
+            is Route.Entry -> stepEntry(delta)
+            Route.Cards -> stepCard(delta)
+            else -> if (delta < 0) back()
+        }
+    }
+
+    private fun stepEntry(delta: Int) {
+        val current = route as? Route.Entry ?: return
+        val list = displayed()
+        val index = list.indexOfFirst { it.key == current.key }
+        if (index < 0) {
+            if (delta < 0) back()
+            return
+        }
+        val next = index + delta
+        if (next !in list.indices) {
+            if (delta < 0) back()
+            return
+        }
+        route = Route.Entry(list[next].key, next + 1, list.size)
+    }
+
+    private fun stepCard(delta: Int) {
+        if (deck.isEmpty()) {
+            if (delta < 0) back()
+            return
+        }
+        val index = cardIndex.coerceIn(0, deck.lastIndex)
+        val next = index + delta
+        if (next !in deck.indices) {
+            if (delta < 0) back()
+            return
+        }
+        cardIndex = next
+        cardRevealed = false
     }
 
     fun update(block: (StudySettings) -> StudySettings) {
@@ -114,6 +161,8 @@ class StudyAppModel(
 
     fun setShowHanja(value: Boolean) = update { it.copy(showHanja = value) }
 
+    fun setTier(tier: StudyTier) = update { it.copy(tier = tier) }
+
     fun toggleMark(key: String, mark: Mark) {
         val next = if (settings.markOf(key) == mark) null else mark
         update { it.withMark(key, next) }
@@ -138,13 +187,13 @@ class StudyAppModel(
 
     suspend fun ensurePage(level: Int, section: Section) {
         val code = language.code
-        val key = "$section|$level|$code|${settings.cumulative}|${settings.easiestFirst}"
+        val key = "$section|$level|$code|${settings.cumulative}|${settings.easiestFirst}|${settings.tier}"
         if (loadedKey == key && error == null) return
         loading = true
         error = null
         val result = withContext(Dispatchers.Default) {
             runCatching {
-                repository.rows(section, level, language, settings.cumulative, settings.easiestFirst)
+                repository.rows(section, level, language, settings.cumulative, settings.easiestFirst, settings.tier)
             }
         }
         val previousDeck = deck.map { it.key }

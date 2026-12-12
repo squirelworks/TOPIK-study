@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light window behind the Compose UI, including the first frame and the system bars.
+         Theme.Material is the dark platform theme, so the day theme must not use it. -->
+    <style name="Theme.TopikStudy" parent="@android:style/Theme.Material.Light.NoActionBar" />
+</resources>

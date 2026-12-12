@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.squirelworks.topik.data.GlossLanguage
 import com.squirelworks.topik.data.Section
+import com.squirelworks.topik.data.StudyTier
 import com.squirelworks.topik.data.unofficialLabel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -51,7 +52,7 @@ fun LanguageScreen(model: StudyAppModel) {
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             LazyColumn(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).swipePrevNext { model.onSwipe(it) },
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -123,12 +124,13 @@ fun LevelsScreen(model: StudyAppModel) {
         },
     ) { padding ->
         LazyColumn(
-            Modifier.fillMaxSize().padding(padding),
+            Modifier.fillMaxSize().padding(padding).swipePrevNext { model.onSwipe(it) },
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StudyOutlinedButton("References") { model.open(Route.References) }
                     StudyOutlinedButton("About") { model.open(Route.About) }
                     StudyOutlinedButton("Privacy") { model.open(Route.Privacy) }
                     StudyOutlinedButton("Settings") { model.open(Route.Settings) }
@@ -168,6 +170,28 @@ fun LevelsScreen(model: StudyAppModel) {
                     }
                 }
             }
+            if (model.settings.tier == StudyTier.Expert) {
+                item(key = "legacy") {
+                    val count = model.legacyCount()
+                    WideCard(
+                        Modifier
+                            .heightIn(min = 48.dp)
+                            .clickable { model.openBrowse(0, Section.Legacy) }
+                            .semantics {
+                                contentDescription = "Legacy vocabulary, $count words from the 2003 list. Not a TOPIK level."
+                            },
+                    ) {
+                        Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
+                            StudyText("Legacy vocabulary", style = MaterialTheme.typography.headlineSmall)
+                            StudyText(
+                                "$count words from the 2003 learner list that are not in the 2017 curriculum. Not a TOPIK level.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -185,7 +209,7 @@ fun LevelHomeScreen(model: StudyAppModel, level: Int) {
         },
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.fillMaxSize().padding(padding).swipePrevNext { model.onSwipe(it) }.verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             StudyText(unofficialLabel(level), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -194,9 +218,14 @@ fun LevelHomeScreen(model: StudyAppModel, level: Int) {
                 val count = model.sectionCount(level, section)
                 val label = model.sectionLabel(section)
                 val note = when (section) {
-                    Section.Hanja -> "$count characters · not tested by TOPIK"
+                    Section.Hanja -> if (model.settings.tier == StudyTier.Expert) {
+                        "$count characters, including ones outside the Ministry 1,800 · not tested by TOPIK · not a syllabus"
+                    } else {
+                        "$count characters in the Ministry 1,800 · not tested by TOPIK · not a syllabus"
+                    }
                     Section.Vocabulary -> "$count words"
                     Section.Grammar -> "$count items"
+                    Section.Legacy -> "$count words"
                 }
                 WideCard(
                     Modifier

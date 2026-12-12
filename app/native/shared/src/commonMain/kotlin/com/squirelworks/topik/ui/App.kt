@@ -46,6 +46,7 @@ fun App(source: StudySource, settings: SettingsStore) {
                     Route.Settings -> SettingsScreen(model)
                     Route.About -> AboutScreen(model)
                     Route.Privacy -> PrivacyScreen(model)
+                    Route.References -> ReferencesScreen(model)
                 }
             }
         }

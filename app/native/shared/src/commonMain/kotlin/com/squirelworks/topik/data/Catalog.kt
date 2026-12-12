@@ -1,6 +1,9 @@
 package com.squirelworks.topik.data
 
-enum class Section { Vocabulary, Grammar, Hanja }
+enum class Section { Vocabulary, Grammar, Hanja, Legacy }
+
+/** Consumer prepares for TOPIK. Expert adds the extra lists and the fuller cards. */
+enum class StudyTier { Consumer, Expert }
 
 enum class ListFilter { All, Known, Learning, New }
 
@@ -10,6 +13,7 @@ data class SenseLine(
     val gloss: String,
     val definition: String,
     val languageCode: String,
+    val examples: List<String> = emptyList(),
 )
 
 data class StudyRow(
@@ -27,16 +31,46 @@ data class StudyRow(
     val extra: String = "",
     val note: String = "",
     val search: String = "",
+    /** Related forms, notes, and Unihan definitions. The screen shows this in Expert only. */
+    val expertDetail: String = "",
+    /** False when any character in [hanja] is outside the Ministry 1,800. */
+    val hanjaInMinistry: Boolean = true,
 )
 
-fun displayNumber(level: Int, no: Int): String = "L$level · $no"
+fun StudyRow.visibleHanja(showHanja: Boolean, tier: StudyTier): String {
+    if (!showHanja || hanja.isBlank()) return ""
+    if (tier == StudyTier.Expert || hanjaInMinistry) return hanja
+    return ""
+}
 
-fun numberDescription(level: Int, no: Int): String = "Level L$level, number $no"
+fun StudyRow.visibleExpertDetail(tier: StudyTier): String =
+    if (tier == StudyTier.Expert) expertDetail else ""
+
+/** Consumer cards show the first sense. Expert cards show every sense. Examples stay on the sense either way. */
+fun List<SenseLine>.forTier(tier: StudyTier): List<SenseLine> = when {
+    tier == StudyTier.Expert || size <= 1 -> this
+    else -> listOf(first())
+}
+
+fun displayNumber(level: Int, no: Int): String = when {
+    level == 0 && no >= UNRANKED_LEGACY -> "2003"
+    level == 0 -> "2003 · $no"
+    else -> "L$level · $no"
+}
+
+fun numberDescription(level: Int, no: Int): String = when {
+    level == 0 && no >= UNRANKED_LEGACY -> "2003 learner list, no frequency rank"
+    level == 0 -> "2003 learner list, rank $no"
+    else -> "Level L$level, number $no"
+}
+
+private const val UNRANKED_LEGACY = 100_000
 
 fun sectionTitle(section: Section): String = when (section) {
     Section.Vocabulary -> "Vocabulary"
     Section.Grammar -> "Grammar"
     Section.Hanja -> "Hanja"
+    Section.Legacy -> "Legacy"
 }
 
 fun examBand(level: Int): String = if (level <= 2) "TOPIK I" else "TOPIK II"
@@ -110,8 +144,13 @@ class StudyRepository(private val source: StudySource) {
     private val vocabulary: Map<Int, List<RawWord>>
     private val grammar: Map<Int, List<RawGrammar>>
     private val hanja: Map<Int, List<RawHanja>>
+    private val legacy: List<RawWord>
     private val hanjaById: Map<String, String>
     private val pronunciationById: Map<String, String>
+    private val ministry: Set<String>
+    private val hanjaDefinitions: Map<String, String>
+    private val hanjaNameUse: Set<String>
+    private val examplesById: Map<String, Map<Int, List<String>>>
     private val glossCache = HashMap<String, Map<String, List<RawSense>>>()
 
     init {
@@ -130,15 +169,24 @@ class StudyRepository(private val source: StudySource) {
         }
         vocabulary = words
         grammar = grammarRows
+        val curriculumIds = ids.toSet()
+        legacy = parseLegacy(source.read(LEARNER_2003)?.decodeToString(), curriculumIds)
+        legacy.forEach { ids.addAll(it.ids) }
         hanja = parseHanjaLevels(source.read(HANJA_LEVELS)?.decodeToString())
         hanjaById = indexValues(source.read(HANJA_WORDS)?.decodeToString(), HANJA_WORDS, "hanja", ids)
         pronunciationById = indexValues(source.read(HEADWORDS)?.decodeToString(), HEADWORDS, "pronunciation", ids)
+        val unihan = parseUnihan(source.read(UNIHAN)?.decodeToString())
+        ministry = unihan.ministry
+        hanjaDefinitions = unihan.definitions
+        hanjaNameUse = unihan.nameUse
+        examplesById = parseExamples(source.read(SENSES)?.decodeToString())
     }
 
-    fun count(section: Section, level: Int): Int = when (section) {
+    fun count(section: Section, level: Int, tier: StudyTier = StudyTier.Consumer): Int = when (section) {
         Section.Vocabulary -> vocabulary[level]?.size ?: 0
         Section.Grammar -> grammar[level]?.size ?: 0
-        Section.Hanja -> hanja[level]?.size ?: 0
+        Section.Hanja -> hanja[level].orEmpty().count { tier == StudyTier.Expert || it.inMoe == "yes" }
+        Section.Legacy -> if (tier == StudyTier.Expert) legacy.size else 0
     }
 
     fun rows(
@@ -147,19 +195,26 @@ class StudyRepository(private val source: StudySource) {
         language: GlossLanguage,
         cumulative: Boolean,
         easiestFirst: Boolean,
+        tier: StudyTier = StudyTier.Consumer,
     ): List<StudyRow> {
-        val levels = levelsIncluded(level, cumulative, easiestFirst)
         val english = loadGlosses(GlossLanguages.english)
         val requested = if (language.folder == null) emptyMap() else loadGlosses(language)
         return when (section) {
-            Section.Vocabulary -> levels.flatMap { id ->
-                vocabulary[id].orEmpty().map { word -> word.toRow(language, requested, english) }
+            Section.Vocabulary -> levelsIncluded(level, cumulative, easiestFirst).flatMap { id ->
+                vocabulary[id].orEmpty().map { word -> word.toRow(language, requested, english, tier, legacy = false) }
             }
-            Section.Grammar -> levels.flatMap { id ->
-                grammar[id].orEmpty().map { item -> item.toRow(language, requested, english) }
+            Section.Grammar -> levelsIncluded(level, cumulative, easiestFirst).flatMap { id ->
+                grammar[id].orEmpty().map { item -> item.toRow(language, requested, english, tier) }
             }
-            Section.Hanja -> levels.flatMap { id ->
-                hanja[id].orEmpty().map { item -> item.toRow() }
+            Section.Hanja -> levelsIncluded(level, cumulative, easiestFirst).flatMap { id ->
+                hanja[id].orEmpty()
+                    .filter { tier == StudyTier.Expert || it.inMoe == "yes" }
+                    .map { item -> item.toRow(tier) }
+            }
+            Section.Legacy -> if (tier == StudyTier.Expert) {
+                legacy.map { word -> word.toRow(language, requested, english, tier, legacy = true) }
+            } else {
+                emptyList()
             }
         }
     }
@@ -187,26 +242,39 @@ class StudyRepository(private val source: StudySource) {
         language: GlossLanguage,
         requested: Map<String, List<RawSense>>,
         english: Map<String, List<RawSense>>,
+        tier: StudyTier,
+        legacy: Boolean,
     ): StudyRow {
-        val senses = resolveSenses(ids, language, requested, english)
+        val senses = resolveSenses(ids, language, requested, english).forTier(tier)
         val hanjaText = joinIds(ids, hanjaById)
         val spoken = joinIds(ids, pronunciationById)
         val title = headword.ifBlank { word }
-        val extra = if (band.isBlank()) "" else "NIKL band: $band"
+        val grade = if (legacy && band.isNotBlank()) "Grade $band" else ""
+        val note = if (legacy) {
+            "In the 2003 NIKL learner list, not in the 2017 curriculum. Not a TOPIK level."
+        } else {
+            ""
+        }
+        val extra = if (!legacy && band.isNotBlank()) "NIKL band: $band" else ""
+        val key = if (legacy) "legacy/2003/$no" else "vocabulary/L$level/$no"
+        val section = if (legacy) Section.Legacy else Section.Vocabulary
+        val rowLevel = if (legacy) 0 else level
         return StudyRow(
-            key = "vocabulary/L$level/$no",
-            section = Section.Vocabulary,
-            level = level,
+            key = key,
+            section = section,
+            level = rowLevel,
             no = no,
             title = title,
             listForm = word,
             pos = pos,
             hanja = hanjaText,
+            hanjaInMinistry = hanjaInMinistryList(hanjaText, ministry),
             pronunciation = spoken,
             senses = senses,
-            hint = hint,
+            hint = if (legacy) grade else hint,
             extra = extra,
-            search = searchBlob(title, word, pos, hanjaText, spoken, hint, extra, senses, level, no),
+            note = note,
+            search = searchBlob(title, word, pos, hanjaText, spoken, hint, "$extra $grade $note", senses, rowLevel, no),
         )
     }
 
@@ -214,10 +282,16 @@ class StudyRepository(private val source: StudySource) {
         language: GlossLanguage,
         requested: Map<String, List<RawSense>>,
         english: Map<String, List<RawSense>>,
+        tier: StudyTier,
     ): StudyRow {
-        val senses = resolveSenses(ids, language, requested, english)
-        val pieces = listOf(related, note, if (band.isBlank()) "" else "NIKL band: $band")
-            .filter { it.isNotBlank() }
+        val senses = resolveSenses(ids, language, requested, english).forTier(tier)
+        val pieces = listOf(
+            related.takeIf { it.isNotBlank() }?.let { "Related forms: $it" },
+            note.takeIf { it.isNotBlank() },
+            band.takeIf { it.isNotBlank() }?.let { "NIKL band: $it" },
+        ).filterNotNull()
+        val detail = pieces.joinToString("\n")
+        val searchableDetail = if (tier == StudyTier.Expert) detail else ""
         return StudyRow(
             key = "grammar/L$level/$no",
             section = Section.Grammar,
@@ -227,15 +301,23 @@ class StudyRepository(private val source: StudySource) {
             pos = category,
             senses = senses,
             hint = meaning,
-            extra = pieces.joinToString("\n"),
-            search = searchBlob(form, form, category, "", "", meaning, pieces.joinToString(" "), senses, level, no),
+            expertDetail = detail,
+            search = searchBlob(form, form, category, "", "", meaning, searchableDetail, senses, level, no),
         )
     }
 
-    private fun RawHanja.toRow(): StudyRow {
+    private fun RawHanja.toRow(tier: StudyTier): StudyRow {
         val readingLine = listOf(reading, romanization).filter { it.isNotBlank() }.joinToString(" · ")
         val moe = if (inMoe == "yes") "In the Ministry 1,800" else "Not in the Ministry 1,800"
         val extra = listOf("$wordCount words in the lists", moe).joinToString("\n")
+        val definition = hanjaDefinitions[character].orEmpty()
+        val nameLine = if (character in hanjaNameUse) {
+            "Unihan also lists this character for Korean names."
+        } else {
+            ""
+        }
+        val detail = listOf(definition, nameLine).filter { it.isNotBlank() }.joinToString("\n")
+        val searchableDetail = if (tier == StudyTier.Expert) detail else ""
         return StudyRow(
             key = "hanja/L$level/$codepoint",
             section = Section.Hanja,
@@ -245,9 +327,39 @@ class StudyRepository(private val source: StudySource) {
             pronunciation = readingLine,
             hint = examples,
             extra = extra,
-            note = "Not tested by TOPIK. Unofficial: first NIKL 2017 level whose words use this character. Readings are from Unicode Unihan.",
-            search = searchBlob(character, character, readingLine, character, romanization, examples, extra, emptyList(), level, no),
+            expertDetail = detail,
+            hanjaInMinistry = inMoe == "yes",
+            note = "Not tested by TOPIK. Unofficial: first NIKL 2017 level whose words use this character. Not a syllabus. Readings are from Unicode Unihan.",
+            search = searchBlob(character, character, readingLine, character, romanization, examples, "$extra $searchableDetail", emptyList(), level, no),
         )
+    }
+
+    private fun resolveSenses(
+        ids: List<String>,
+        language: GlossLanguage,
+        requested: Map<String, List<RawSense>>,
+        english: Map<String, List<RawSense>>,
+    ): List<SenseLine> {
+        if (language.folder != null) {
+            val own = sensesFor(ids, requested, language.code)
+            if (own.isNotEmpty()) return own
+        }
+        return sensesFor(ids, english, "en")
+    }
+
+    private fun sensesFor(
+        ids: List<String>,
+        glosses: Map<String, List<RawSense>>,
+        code: String,
+    ): List<SenseLine> = ids.flatMap { id ->
+        glosses[id].orEmpty().sortedBy { it.no }.map { raw ->
+            SenseLine(
+                gloss = raw.gloss,
+                definition = raw.definition,
+                languageCode = code,
+                examples = examplesById[id]?.get(raw.no).orEmpty(),
+            )
+        }
     }
 
     private companion object {
@@ -255,25 +367,11 @@ class StudyRepository(private val source: StudySource) {
         const val HANJA_LEVELS = "krdict/hanja-by-topik-level.csv"
         const val HEADWORDS = "krdict/headwords.csv"
         const val SENSES = "krdict/senses.csv"
+        const val LEARNER_2003 = "nikl-learner-2003/vocabulary.csv"
+        const val UNIHAN = "unihan/characters.csv"
 
         fun glossPath(folder: String) = "krdict/glosses/$folder.csv"
     }
-}
-
-private fun resolveSenses(
-    ids: List<String>,
-    language: GlossLanguage,
-    requested: Map<String, List<RawSense>>,
-    english: Map<String, List<RawSense>>,
-): List<SenseLine> {
-    if (language.folder != null) {
-        val own = ids.flatMap { requested[it].orEmpty() }.sortedBy { it.no }
-        if (own.isNotEmpty()) {
-            return own.map { SenseLine(it.gloss, it.definition, language.code) }
-        }
-    }
-    val fallback = ids.flatMap { english[it].orEmpty() }.sortedBy { it.no }
-    return fallback.map { SenseLine(it.gloss, it.definition, "en") }
 }
 
 private fun searchBlob(
@@ -307,6 +405,10 @@ private fun searchBlob(
         append(' ')
         append(sense.definition)
         append(' ')
+        for (example in sense.examples) {
+            append(example)
+            append(' ')
+        }
     }
     append(displayNumber(level, no))
 }
@@ -436,23 +538,145 @@ private fun parseKoreanSenses(text: String): Map<String, List<RawSense>> {
     val senseCol = table.col("sense_no")
     val defCol = table.col("definition_ko")
     val usageCol = table.col("usage_note_ko")
-    val examplesCol = table.col("examples_ko")
     val grouped = HashMap<String, MutableList<RawSense>>()
     for (row in table.rows) {
         val id = table.cell(row, idCol)
         if (id.isBlank()) continue
-        val definition = listOf(table.cell(row, usageCol), table.cell(row, examplesCol))
-            .filter { it.isNotBlank() }
-            .joinToString(" ")
         grouped.getOrPut(id) { ArrayList() }.add(
             RawSense(
                 no = table.cell(row, senseCol).toIntOrNull() ?: 0,
                 gloss = table.cell(row, defCol),
-                definition = definition,
+                definition = table.cell(row, usageCol),
             ),
         )
     }
     return grouped
+}
+
+private data class UnihanIndex(
+    val ministry: Set<String>,
+    val definitions: Map<String, String>,
+    val nameUse: Set<String>,
+)
+
+private fun parseLegacy(text: String?, curriculumIds: Set<String>): List<RawWord> {
+    if (text.isNullOrBlank()) return emptyList()
+    val table = readTable(text, "nikl-learner-2003")
+    val rankCol = table.col("freq_rank")
+    val wordCol = table.col("word")
+    val headCol = table.col("headword")
+    val posCol = table.col("pos")
+    val gradeCol = table.col("grade")
+    val idCol = table.col("krdict_id")
+    var unranked = 0
+    return table.rows.mapNotNull { row ->
+        val ids = splitIds(table.cell(row, idCol))
+        val inCurriculum = ids.any { it in curriculumIds }
+        if (inCurriculum) return@mapNotNull null
+        val rank = table.cell(row, rankCol).toIntOrNull()
+        val no = if (rank != null) {
+            rank
+        } else {
+            unranked += 1
+            UNRANKED_LEGACY + unranked
+        }
+        RawWord(
+            level = 0,
+            no = no,
+            word = table.cell(row, wordCol),
+            headword = table.cell(row, headCol),
+            pos = table.cell(row, posCol),
+            hint = "",
+            band = table.cell(row, gradeCol),
+            ids = ids,
+        )
+    }.sortedBy { it.no }
+}
+
+private fun parseUnihan(text: String?): UnihanIndex {
+    if (text.isNullOrBlank()) return UnihanIndex(emptySet(), emptyMap(), emptySet())
+    val table = readTable(text, "unihan characters")
+    val charCol = table.col("hanja")
+    val yearCol = table.col("education_hanja_year")
+    val nameCol = table.col("korean_name_year")
+    val defCol = table.col("kDefinition")
+    val ministry = HashSet<String>()
+    val definitions = HashMap<String, String>()
+    val nameUse = HashSet<String>()
+    for (row in table.rows) {
+        val character = table.cell(row, charCol)
+        if (character.isBlank()) continue
+        if (table.cell(row, yearCol).isNotBlank()) ministry.add(character)
+        val definition = table.cell(row, defCol).trim()
+        if (definition.isNotEmpty()) definitions[character] = definition
+        if (table.cell(row, nameCol).isNotBlank()) nameUse.add(character)
+    }
+    return UnihanIndex(ministry, definitions, nameUse)
+}
+
+private fun parseExamples(text: String?): Map<String, Map<Int, List<String>>> {
+    if (text.isNullOrBlank()) return emptyMap()
+    val table = readTable(text, "senses")
+    val idCol = table.col("krdict_id")
+    val senseCol = table.col("sense_no")
+    val examplesCol = table.col("examples_ko")
+    val grouped = HashMap<String, HashMap<Int, List<String>>>()
+    for (row in table.rows) {
+        val id = table.cell(row, idCol)
+        if (id.isBlank()) continue
+        val examples = splitExamples(table.cell(row, examplesCol))
+        if (examples.isEmpty()) continue
+        val sense = table.cell(row, senseCol).toIntOrNull() ?: 0
+        grouped.getOrPut(id) { HashMap() }[sense] = examples
+    }
+    return grouped
+}
+
+internal fun splitExamples(raw: String): List<String> =
+    raw.split('|').map { it.trim() }.filter { it.isNotEmpty() }
+
+internal fun hanjaCharacters(text: String): List<String> {
+    val out = ArrayList<String>()
+    var i = 0
+    while (i < text.length) {
+        val current = text[i]
+        val codePoint = if (current.isHighSurrogate() && i + 1 < text.length && text[i + 1].isLowSurrogate()) {
+            val value = 0x10000 + ((current.code - 0xD800) shl 10) + (text[i + 1].code - 0xDC00)
+            i += 2
+            value
+        } else {
+            i += 1
+            current.code
+        }
+        if (isHanjaCodePoint(codePoint)) {
+            out.add(if (codePoint <= 0xFFFF) codePoint.toChar().toString() else surrogateString(codePoint))
+        }
+    }
+    return out
+}
+
+private fun surrogateString(codePoint: Int): String {
+    val value = codePoint - 0x10000
+    return charArrayOf(
+        ((value shr 10) + 0xD800).toChar(),
+        ((value and 0x3FF) + 0xDC00).toChar(),
+    ).concatToString()
+}
+
+internal fun isHanjaCodePoint(codePoint: Int): Boolean =
+    codePoint in 0x3400..0x4DBF ||
+        codePoint in 0x4E00..0x9FFF ||
+        codePoint in 0xF900..0xFAFF ||
+        codePoint in 0x20000..0x2A6DF ||
+        codePoint in 0x2A700..0x2B73F ||
+        codePoint in 0x2B740..0x2B81F ||
+        codePoint in 0x2B820..0x2CEAF
+
+internal fun hanjaInMinistryList(hanja: String, ministry: Set<String>): Boolean {
+    if (ministry.isEmpty()) return true
+    val characters = hanjaCharacters(hanja)
+    if (characters.isEmpty()) return true
+    return characters.all { it in ministry }
 }
 
 private fun indexValues(text: String?, label: String, valueColumn: String, needed: Set<String>): Map<String, String> {

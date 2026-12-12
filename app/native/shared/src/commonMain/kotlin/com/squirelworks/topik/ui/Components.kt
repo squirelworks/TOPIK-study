@@ -33,7 +33,7 @@ fun StudyTextButton(label: String, modifier: Modifier = Modifier, onClick: () ->
         onClick = onClick,
         modifier = modifier.heightIn(min = 48.dp).semantics { contentDescription = label },
     ) {
-        Text(label)
+        StudyText(label)
     }
 }
 
@@ -49,7 +49,7 @@ fun StudyButton(
         enabled = enabled,
         modifier = modifier.heightIn(min = 48.dp).semantics { contentDescription = label },
     ) {
-        Text(label)
+        StudyText(label)
     }
 }
 
@@ -65,7 +65,7 @@ fun StudyOutlinedButton(
         enabled = enabled,
         modifier = modifier.heightIn(min = 48.dp).semantics { contentDescription = label },
     ) {
-        Text(label)
+        StudyText(label)
     }
 }
 

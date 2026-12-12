@@ -19,7 +19,9 @@ We do not collect your personal data. The app has no account, no ads, no analyti
 
 ## What stays on your device
 
-The study lists are bundled inside the app. The app saves your gloss language, whether hanja is shown on word cards, and your known and learning marks on the device: in `~/.topik-study/settings.json` on desktop, and in the app's private preferences on Android. This information never leaves your device through the app, and we cannot see it. Uninstalling the app deletes it.
+The study lists are bundled inside the app. The app saves your gloss language, whether you are using the consumer or expert study depth, whether hanja is shown on word cards, and your known and learning marks on the device: in `~/.topik-study/settings.json` on desktop, and in the app's private preferences on Android. This information never leaves your device through the app, and we cannot see it. Uninstalling the app deletes it.
+
+The References screen can open a page in the system browser, and the privacy contact can open a mail app. That is the other app, not this one. This app still does not use the internet and does not request the INTERNET permission.
 
 ## Android backup
 
