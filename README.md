@@ -14,7 +14,7 @@ Study lists for the TOPIK (Test of Proficiency in Korean), levels 1 to 6, with g
 | krdict glosses | 11 languages for 12,127 linked entries |
 | Hanja (not tested by TOPIK) | 원어 on 6,547 of 10,635 level-list words; unofficial 1,968-character first-level list; MoE 1,800 from Unihan |
 
-Hanja: [docs/hanja.md](docs/hanja.md). Details: [docs/coverage.md](docs/coverage.md), [docs/level-mapping.md](docs/level-mapping.md), [docs/topik-official.md](docs/topik-official.md) (what the exam covers and what may be reused), [docs/sources.md](docs/sources.md) (every source and its licence).
+Hanja: [docs/hanja.md](docs/hanja.md). The app's consumer and expert split is [docs/tiers.md](docs/tiers.md). Details: [docs/coverage.md](docs/coverage.md), [docs/level-mapping.md](docs/level-mapping.md), [docs/topik-official.md](docs/topik-official.md) (what the exam covers and what may be reused), [docs/sources.md](docs/sources.md) (every source and its licence). Linked-only sources are also in [data/references.json](data/references.json).
 
 ## Layout
 

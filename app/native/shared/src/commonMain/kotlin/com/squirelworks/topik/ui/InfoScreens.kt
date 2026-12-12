@@ -26,6 +26,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
+import com.squirelworks.topik.data.loadReferences
 import com.squirelworks.topik.platform.rememberExternalUrlOpener
 
 private const val RELEASES_URL = "https://github.com/squirelworks/TOPIK-study/releases"
@@ -43,7 +44,7 @@ fun AboutScreen(model: StudyAppModel) {
         },
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.fillMaxSize().padding(padding).swipePrevNext { model.onSwipe(it) }.verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             StudyText("TOPIK Study is an offline study tool for levels 1 to 6. These are study lists, not an official TOPIK syllabus and not past papers.")
@@ -54,10 +55,12 @@ fun AboutScreen(model: StudyAppModel) {
             StudyText("National Institute of Korean Language (국립국어원), 2017 curriculum vocabulary and grammar grades, Korea Open Government License type 1 (공공누리 제1유형, attribution). The files were converted to CSV. https://www.kogl.or.kr/info/license.do")
             StudyText("krdict", style = MaterialTheme.typography.titleMedium)
             StudyText("Glosses, Korean definitions, pronunciations, and the hanja 원어 on each word come from 한국어기초사전 (Korean Learners' Dictionary), 국립국어원, https://krdict.korean.go.kr , under Creative Commons Attribution-ShareAlike 2.0 Korea. https://creativecommons.org/licenses/by-sa/2.0/kr/ The text was converted to CSV and was not rewritten. A language with no krdict gloss file shows English instead.")
+            StudyText("Study depth", style = MaterialTheme.typography.titleMedium)
+            StudyText("Consumer is the default. It studies the full NIKL 2017 vocabulary and grammar for the level you pick, the first dictionary sense, and Ministry 1,800 hanja when a word's characters are all in that list. Example sentences stay behind a tap. Expert adds the 2003 learner-list words that are not in the 2017 curriculum, every krdict sense, example sentences on the card, hanja outside the Ministry list, and Unihan definitions. The six languages krdict does not gloss stay in English. They are not written here.")
             StudyText("Hanja", style = MaterialTheme.typography.titleMedium)
-            StudyText("TOPIK does not test hanja. Characters on a word are the krdict 원어, shown as optional information. The Hanja list groups those characters by the first NIKL 2017 level that uses them. That list is unofficial and is not a TOPIK or NIKL syllabus. Hangul readings and the Korean romanization on that list are kHangul and kKorean from the Unicode Unihan database, Unicode License V3. https://www.unicode.org/license.txt")
+            StudyText("TOPIK does not test hanja. Characters on a word are the krdict 원어. Consumer shows them when they are in the Ministry of Education 1,800, which this app takes from Unicode Unihan, not from the official 900/900 PDFs. Expert also shows characters outside that list. The Hanja list groups characters by the first NIKL 2017 level that uses them. That list is unofficial and is not a TOPIK or NIKL syllabus. 한자능력검정시험 grades are not stored. References links to the association. Hangul readings are kHangul and kKorean from Unihan, Unicode License V3. https://www.unicode.org/license.txt")
             StudyText("Font", style = MaterialTheme.typography.titleMedium)
-            StudyText("Desktop draws Hangul and hanja with Noto Sans KR (the Google Fonts variable font, weight set to 400), under the SIL Open Font License. The reserved font name in that licence is Source, which this file does not use. The licence text is fonts/OFL.txt beside the font. Android uses the system font. Gloss text uses the system font so other scripts keep their own letters. No font is downloaded while the app is running.")
+            StudyText("Desktop draws Hangul and hanja with Noto Sans KR (the Google Fonts variable font, weight set to 400), under the SIL Open Font License. The reserved font name in that licence is Source, which this file does not use. The licence text is fonts/OFL.txt beside the font. Android uses the system font and does not bundle one. Korean text is tagged as Korean so the system font draws it. Gloss text uses the system font so other scripts keep their own letters. No font is downloaded while the app is running.")
             StudyText("This app", style = MaterialTheme.typography.titleMedium)
             StudyText("The app's own text is CC BY-SA 4.0, the same as the rest of the project writing. Study data keeps the licence of its source.")
             StudyText("PDF releases", style = MaterialTheme.typography.titleMedium)
@@ -69,6 +72,7 @@ fun AboutScreen(model: StudyAppModel) {
             SelectionContainer {
                 StudyText(REPO_URL, modifier = Modifier.semantics { contentDescription = "Repository URL $REPO_URL" })
             }
+            StudyOutlinedButton("References", onClick = { model.open(Route.References) }, modifier = Modifier.fillMaxWidth())
             StudyOutlinedButton("Privacy policy", onClick = { model.open(Route.Privacy) }, modifier = Modifier.fillMaxWidth())
         }
     }
@@ -91,7 +95,7 @@ fun PrivacyScreen(model: StudyAppModel) {
         },
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.fillMaxSize().padding(padding).swipePrevNext { model.onSwipe(it) }.verticalScroll(rememberScrollState()).padding(16.dp),
         ) {
             Text(text, style = MaterialTheme.typography.bodyLarge.withLocale("en"))
         }
@@ -130,3 +134,57 @@ internal fun annotatedPrivacyPolicy(raw: String, openUrl: (String) -> Unit = {})
         if (cursor < raw.length) append(raw.substring(cursor))
     }
 }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ReferencesScreen(model: StudyAppModel) {
+    val openUrl = rememberExternalUrlOpener()
+    val entries = remember { loadReferences(model.repositorySource("references.json")) }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { StudyText("References", style = MaterialTheme.typography.titleLarge) },
+                navigationIcon = { StudyTextButton("Back") { model.back() } },
+            )
+        },
+    ) { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).swipePrevNext { model.onSwipe(it) }.verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            StudyText("These sources are linked, not bundled. Opening one uses the system browser. This app still has no internet permission of its own.")
+            if (entries.isEmpty()) {
+                StudyText("No references are bundled.")
+            }
+            entries.forEach { entry ->
+                WideCard {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (containsHangul(entry.title)) {
+                            HangulText(entry.title, style = MaterialTheme.typography.titleMedium)
+                        } else {
+                            StudyText(entry.title, style = MaterialTheme.typography.titleMedium)
+                        }
+                        if (containsHangul(entry.publisher)) {
+                            HangulText(entry.publisher, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        } else {
+                            StudyText(entry.publisher, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        if (containsHangul(entry.description)) HangulText(entry.description) else StudyText(entry.description)
+                        if (containsHangul(entry.licence)) {
+                            HangulText(entry.licence, style = MaterialTheme.typography.bodyMedium)
+                        } else {
+                            StudyText(entry.licence, style = MaterialTheme.typography.bodyMedium)
+                        }
+                        StudyOutlinedButton(
+                            "Open link",
+                            modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Open ${entry.title} in the browser" },
+                            onClick = { openUrl(entry.url) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun containsHangul(text: String): Boolean = text.any { it in '\uAC00'..'\uD7A3' }

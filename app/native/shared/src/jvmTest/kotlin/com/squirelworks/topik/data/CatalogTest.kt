@@ -1,6 +1,9 @@
 package com.squirelworks.topik.data
 
 import com.squirelworks.topik.platform.ClasspathStudySource
+import com.squirelworks.topik.ui.swipeNavStep
+import com.squirelworks.topik.ui.withLocale
+import androidx.compose.ui.text.TextStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -80,6 +83,58 @@ class CatalogTest {
         assertEquals(735 + 1100, cumulative.size)
         assertEquals(2, cumulative.first().level)
         assertEquals(1, cumulative.last().level)
+        assertEquals(305, repo.count(Section.Hanja, 1, StudyTier.Consumer))
+        assertEquals(339, repo.count(Section.Hanja, 1, StudyTier.Expert))
+        assertEquals(0, repo.count(Section.Legacy, 0, StudyTier.Consumer))
+        assertEquals(1326, repo.count(Section.Legacy, 0, StudyTier.Expert))
+        val consumerWords = repo.rows(Section.Vocabulary, 1, GlossLanguages.english, false, false, StudyTier.Consumer)
+        val expertWords = repo.rows(Section.Vocabulary, 1, GlossLanguages.english, false, false, StudyTier.Expert)
+        assertEquals(consumerWords.map { it.key }, expertWords.map { it.key })
+        assertTrue(consumerWords.all { it.senses.size <= 1 })
+        assertTrue(expertWords.any { it.senses.size > 1 })
+        assertTrue(consumerWords.any { row -> row.senses.any { it.examples.isNotEmpty() } })
+        assertEquals(
+            emptyList(),
+            repo.rows(Section.Legacy, 0, GlossLanguages.english, false, false, StudyTier.Consumer),
+        )
+        val legacy = repo.rows(Section.Legacy, 0, GlossLanguages.english, false, false, StudyTier.Expert)
+        assertEquals(1326, legacy.size)
+        assertTrue(legacy.all { it.note.contains("2003") })
+        assertTrue(legacy.none { it.key.startsWith("vocabulary/") })
+        val expertGrammar = repo.rows(Section.Grammar, 1, GlossLanguages.english, false, false, StudyTier.Expert)
+        assertTrue(expertGrammar.any { it.visibleExpertDetail(StudyTier.Expert).isNotBlank() })
+        assertTrue(expertGrammar.all { it.visibleExpertDetail(StudyTier.Consumer).isEmpty() })
+        val references = loadReferences(ClasspathStudySource().read("references.json")?.decodeToString())
+        assertTrue(references.size >= 10)
+        assertTrue(references.all { it.title.isNotBlank() && it.publisher.isNotBlank() && it.description.isNotBlank() && it.url.startsWith("http") && it.licence.isNotBlank() })
+        assertTrue(references.any { it.url == "https://www.topik.go.kr" })
+        assertTrue(references.any { it.url.contains("hanja.re.kr/kccpt/exam/levelConfirm.do") })
+        assertTrue(references.any { it.url.contains("suneung.re.kr/boardCnts/view.do") })
+        val sources = java.io.File("../../docs/sources.md").readText()
+        assertTrue(sources.contains("data/references.json"))
+        assertTrue(references.all { sources.contains(it.url) })
+    }
+
+    @Test
+    fun consumerKeepsTheFirstSenseAndExpertKeepsAllOfThem() {
+        val repo = tinyRepository()
+        val consumer = repo.rows(Section.Vocabulary, 1, GlossLanguages.english, false, false, StudyTier.Consumer)
+        val expert = repo.rows(Section.Vocabulary, 1, GlossLanguages.english, false, false, StudyTier.Expert)
+        assertEquals(listOf("shop"), consumer.single().senses.map { it.gloss })
+        assertEquals(listOf("shop", "store"), expert.single().senses.map { it.gloss })
+        assertEquals(listOf("가게에 가다."), consumer.single().senses.single().examples)
+    }
+
+    @Test
+    fun ministryCheckAndSwipeAndLocale() {
+        assertEquals(true, hanjaInMinistryList("家", setOf("家")))
+        assertEquals(false, hanjaInMinistryList("家門", setOf("家")))
+        assertEquals(true, hanjaInMinistryList("집", setOf("家")))
+        assertEquals(listOf("가를 꾸미다.", "가를 장식하다."), splitExamples("가를 꾸미다. | 가를 장식하다."))
+        assertEquals(-1, swipeNavStep(-200f, 100f))
+        assertEquals(1, swipeNavStep(200f, 100f))
+        assertEquals(0, swipeNavStep(40f, 100f))
+        assertEquals("ko", TextStyle().withLocale("ko").localeList!![0].toLanguageTag())
     }
 
     private fun row(key: String) = StudyRow(
@@ -108,11 +163,16 @@ class CatalogTest {
         files["krdict/glosses/english.csv"] = """
             krdict_id,sense_no,word,gloss,definition
             1,1,가게,shop,A shop.
+            1,2,가게,store,A store.
             2,1,가격,price,A price.
         """.trimIndent()
         files["krdict/glosses/french.csv"] = """
             krdict_id,sense_no,word,gloss,definition
             1,1,가게,magasin,Un magasin.
+        """.trimIndent()
+        files["krdict/senses.csv"] = """
+            krdict_id,sense_no,word,definition_ko,usage_note_ko,examples_ko
+            1,1,가게,가게,,"가게에 가다."
         """.trimIndent()
         return StudyRepository(MapStudySource(files))
     }

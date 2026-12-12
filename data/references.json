@@ -1,0 +1,89 @@
+{
+  "note": "Linked-only sources from docs/sources.md. The app opens these in the system browser and does not bundle the works.",
+  "entries": [
+    {
+      "title": "TOPIK past papers",
+      "publisher": "NIIED",
+      "description": "Official past papers, answer keys, listening scripts and audio on the TOPIK site.",
+      "url": "https://www.topik.go.kr",
+      "licence": "All rights reserved by NIIED. No copying, editing, redistribution or AI-training use without permission. Commercial use needs approval. Linked only. Nothing from the papers is in this app."
+    },
+    {
+      "title": "TOPIK II writing answer guide",
+      "publisher": "NIIED",
+      "description": "Official PDF for the TOPIK II writing section. The app records item types and points only.",
+      "url": "https://exam.topik.go.kr/nasdata/webnas/raonkeditordata/uploadId/2024/02/20240227_175504804_07236.pdf",
+      "licence": "Part of NIIED's copyrighted question material. No separate licence was found. Linked only."
+    },
+    {
+      "title": "NIIED TOPIK overview",
+      "publisher": "NIIED",
+      "description": "Official exam structure, pass lines and level information. The app's short level tables are our own summary, not a copy of this page.",
+      "url": "https://www.niied.go.kr/web/niied/contents/niied_topik",
+      "licence": "Official NIIED page. Linked only. No exam text is copied into the app."
+    },
+    {
+      "title": "NIKL 2015 vocabulary information report",
+      "publisher": "National Institute of Korean Language",
+      "description": "2015 vocabulary-information report. The 2017 curriculum list supersedes it, and that 2017 list is what the app stores.",
+      "url": "https://www.korean.go.kr/front/reportData/reportDataView.do?mn_id=45&report_seq=882",
+      "licence": "KOGL type 4: attribution, non-commercial, no derivatives. Those terms conflict with converting and reusing the file, so it is linked only."
+    },
+    {
+      "title": "표준국어대사전",
+      "publisher": "National Institute of Korean Language",
+      "description": "Standard Korean dictionary. Not the learner dictionary the app uses for glosses.",
+      "url": "https://stdict.korean.go.kr/",
+      "licence": "CC BY-SA 2.0 KR. Bulk download needs a member login, and sourced example sentences stay with their authors. Linked only."
+    },
+    {
+      "title": "우리말샘",
+      "publisher": "National Institute of Korean Language",
+      "description": "Open Korean dictionary. Very large, and not organised as a TOPIK learner list.",
+      "url": "https://opendict.korean.go.kr/",
+      "licence": "CC BY-SA 2.0 KR. Bulk download needs an account. Linked only. krdict covers the glosses in the app."
+    },
+    {
+      "title": "kengdic",
+      "publisher": "Joe Speigle",
+      "description": "A large Korean-English word list. English glosses in the app already come from krdict.",
+      "url": "https://github.com/garfieldnate/kengdic",
+      "licence": "MPL 2.0 or LGPL 2.0+, as stated in its README. Not bundled. A file-level copyleft would add a second licence for little gain."
+    },
+    {
+      "title": "Leipzig Korean corpora",
+      "publisher": "Leipzig Corpora Collection",
+      "description": "Korean frequencies for inflected word forms, not lemmas, so they need a lemmatiser before they can order a headword list.",
+      "url": "https://wortschatz.uni-leipzig.de/de/download/kor",
+      "licence": "CC BY 4.0 as listed on Wiktionary's frequency page. Not re-verified on the Leipzig site, and not bundled."
+    },
+    {
+      "title": "Tatoeba Korean sentences",
+      "publisher": "Tatoeba",
+      "description": "Example sentences that could supplement krdict. Each sentence has its own licence and needs its author credited.",
+      "url": "https://tatoeba.org/",
+      "licence": "Per-sentence Creative Commons licences. Not bundled. krdict already supplies the examples in the app."
+    },
+    {
+      "title": "Ministry educational hanja, 900 and 900",
+      "publisher": "Korea Institute for Curriculum and Evaluation",
+      "description": "Official PDFs of the Ministry of Education 한문 교육용 기초 한자 1,800, including the middle-school 900 and high-school 900 split. The app stores the 1,800 set from Unicode Unihan and does not store the split.",
+      "url": "https://www.suneung.re.kr/boardCnts/view.do?boardID=1500231&boardSeq=3016442&lev=0",
+      "licence": "KICE footer: all rights reserved. No KOGL mark, and the Ministry asks for consultation when there is no mark. The PDFs are linked only."
+    },
+    {
+      "title": "한자능력검정시험 grades",
+      "publisher": "한국어문회",
+      "description": "Grade structure of the national hanja proficiency test, from 8급 up to 특급. The app does not include a character-to-grade table.",
+      "url": "https://www.hanja.re.kr/kccpt/exam/levelConfirm.do",
+      "licence": "No licence was found that allows republishing the 급수별 배정한자 lists. Which character belongs to which grade is the content of that list, so it is linked only."
+    },
+    {
+      "title": "한자능력검정시험 other materials",
+      "publisher": "한국어문회",
+      "description": "The association's page for past papers and other hanja-test materials.",
+      "url": "https://www.hanja.re.kr/kccpt/exam/otherData.do",
+      "licence": "한국어문회 claims copyright on the past papers. Copying or online use needs their permission. Linked only."
+    }
+  ]
+}

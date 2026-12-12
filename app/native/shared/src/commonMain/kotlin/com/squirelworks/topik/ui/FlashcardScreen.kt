@@ -13,12 +13,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.squirelworks.topik.data.Section
+import com.squirelworks.topik.data.StudyTier
 import com.squirelworks.topik.data.displayNumber
+import com.squirelworks.topik.data.visibleHanja
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -26,6 +32,7 @@ fun FlashcardScreen(model: StudyAppModel) {
     val deck = model.deck
     val index = model.cardIndex.coerceIn(0, (deck.size - 1).coerceAtLeast(0))
     val card = deck.getOrNull(index)
+    var showExample by remember(card?.key) { mutableStateOf(false) }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -35,7 +42,7 @@ fun FlashcardScreen(model: StudyAppModel) {
         },
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.fillMaxSize().padding(padding).swipePrevNext { model.onSwipe(it) }.verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (card == null) {
@@ -65,8 +72,9 @@ fun FlashcardScreen(model: StudyAppModel) {
                             else -> HangulText(card.title, style = MaterialTheme.typography.headlineLarge)
                         }
                         if (model.cardRevealed) {
-                            if (model.settings.showHanja && card.hanja.isNotBlank()) {
-                                HanjaText(card.hanja, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            val hanja = card.visibleHanja(model.settings.showHanja, model.settings.tier)
+                            if (hanja.isNotBlank() && card.section != Section.Hanja) {
+                                HanjaText(hanja, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             if (card.pronunciation.isNotBlank() && (card.section == Section.Hanja || (card.pronunciation != card.title && card.pronunciation != card.listForm))) {
                                 HangulText(card.pronunciation, style = MaterialTheme.typography.titleMedium)
@@ -82,6 +90,16 @@ fun FlashcardScreen(model: StudyAppModel) {
                             }
                             if (card.section == Section.Hanja && card.hint.isNotBlank()) {
                                 HangulText(card.hint)
+                            }
+                            val examples = card.senses.flatMap { it.examples }.distinct()
+                            if (examples.isNotEmpty()) {
+                                if (model.settings.tier == StudyTier.Expert || showExample) {
+                                    examples.forEach { HangulText(it) }
+                                } else {
+                                    StudyTextButton(if (examples.size == 1) "Show example" else "Show examples") {
+                                        showExample = true
+                                    }
+                                }
                             }
                         } else {
                             StudyText("Tap to show the gloss", color = MaterialTheme.colorScheme.onSurfaceVariant)

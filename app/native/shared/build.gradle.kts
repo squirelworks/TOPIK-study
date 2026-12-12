@@ -25,6 +25,9 @@ val copyStudyData = tasks.register<Copy>("copyStudyData") {
         include("krdict/hanja-by-topik-level.csv")
         include("krdict/headwords.csv")
         include("krdict/senses.csv")
+        include("nikl-learner-2003/vocabulary.csv")
+        include("unihan/characters.csv")
+        include("references.json")
     }
     into(generatedStudyData)
     from(rootProject.projectDir.resolve("../PRIVACY.md"))

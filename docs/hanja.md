@@ -1,6 +1,6 @@
 # Hanja in TOPIK-study
 
-TOPIK itself does not test hanja. We still include them. Many of the words in the official NIKL level lists are Sino-Korean, and being able to read the characters helps with those words, with street signs, names and news, and with any later work that goes beyond the test. The data here is as complete as we can make it from openly licensed sources. What an app actually shows — a short consumer set versus the full expert set — is a later editorial decision (see the open issue on consumer vs expert tiers). Nothing in this folder is an official TOPIK syllabus.
+TOPIK itself does not test hanja. We still include them. Many of the words in the official NIKL level lists are Sino-Korean, and being able to read the characters helps with those words, with street signs, names and news, and with any later work that goes beyond the test. The data here is as complete as we can make it from openly licensed sources. What the app shows is decided in `docs/tiers.md`: consumer shows Ministry 1,800 characters, and expert adds the rest. Nothing in this folder is an official TOPIK syllabus.
 
 ## What is stored
 
@@ -64,6 +64,6 @@ We also do not store a “plain facts” character-to-grade lookup. Which charac
 
 Other associations run their own hanja tests with their own lists. Treat those the same way: link, do not copy, unless a licence is verified.
 
-## The app, later
+## The app
 
-Data stays complete. An editorial pass should decide what a consumer-facing TOPIK app shows (for example: hanja only on Sino-Korean words, or only characters from levels 1–2 and the middle-school 900) and what an expert mode adds (the rest of the 1,800, the 451 list characters outside the school list, readings, name-use characters). That pass is tracked in the issue on consumer vs expert tiers. Until it happens, do not treat `hanja-by-topik-level.csv` as a syllabus.
+Data stays complete. The consumer and expert split is in `docs/tiers.md`. Consumer shows hanja on a word when every character is in the Ministry 1,800, and the Hanja list is that same set, labelled as not a syllabus. Expert adds the 451 list characters outside that set, Unihan definitions, and the name-use note. `hanja-by-topik-level.csv` is still not a syllabus. 한자능력검정시험 grades are linked from `data/references.json` and are not stored as a table.

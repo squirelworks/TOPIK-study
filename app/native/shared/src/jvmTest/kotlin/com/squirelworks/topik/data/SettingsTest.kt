@@ -35,5 +35,15 @@ class SettingsTest {
         assertEquals(emptySet(), cleared.learningKeys)
         assertEquals("fr", cleared.languageCode)
         assertEquals(true, cleared.cumulative)
+        assertEquals(StudyTier.Consumer, cleared.tier)
+    }
+
+    @Test
+    fun expertTierRoundTripsAndAMissingTierStaysConsumer() {
+        val expert = StudySettings(tier = StudyTier.Expert)
+        assertEquals(StudyTier.Expert, SettingsJson.decode(SettingsJson.encode(expert)).tier)
+        val old = """{"version":1,"languageChosen":true,"languageCode":"en"}"""
+        assertEquals(StudyTier.Consumer, SettingsJson.decode(old).tier)
+        assertEquals(StudyTier.Consumer, SettingsJson.decode("""{"tier":"nope"}""").tier)
     }
 }
